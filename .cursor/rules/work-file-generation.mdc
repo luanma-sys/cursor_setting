@@ -1,0 +1,63 @@
+---
+description: "工作文件生成规则 - 规范 AI 生成的工作文件保存位置和命名"
+alwaysApply: true
+---
+
+# 工作文件生成规则
+
+## 文件保存位置
+
+所有 AI 生成的工作文件（临时文件、输出文件、中间文件等）必须保存在项目根目录下的 `AI_GENERAL/` 目录中。
+编码必须都是utf-8
+### 目录结构
+
+```
+项目根目录/
+└── AI_GENERAL/          # AI 生成的工作文件目录
+    ├── temp/            # 临时文件（可选）
+    ├── output/          # 输出文件（可选）
+    └── ...              # 其他工作文件
+```
+
+## 规则要求
+
+1. **必须创建目录**：如果 `AI_GENERAL/` 目录不存在，生成文件前必须先创建
+2. **文件命名**：使用描述性文件名，包含时间戳或版本号（如适用）
+3. **清理临时文件**：临时文件使用后应及时清理，但输出文件保留
+4. **路径引用**：在代码或文档中引用文件时，使用相对路径 `AI_GENERAL/...`
+
+## 示例
+
+### 正确示例
+
+```python
+# 创建目录
+os.makedirs("AI_GENERAL", exist_ok=True)
+
+# 保存文件
+output_file = f"AI_GENERAL/generated_gs_{timestamp}.xlsx"
+df.to_excel(output_file, index=False)
+```
+
+### 错误示例
+
+```python
+# ❌ 不要保存在根目录
+output_file = "generated_gs.xlsx"
+
+# ❌ 不要保存在其他目录
+output_file = "output/generated_gs.xlsx"
+```
+
+## 例外情况
+
+以下情况可以保存在其他位置：
+- 配置文件（`.cursor/`、`.git/` 等）
+- 项目必需的源文件
+- 用户明确指定其他位置的文件
+
+## 注意事项
+
+- 确保 `AI_GENERAL/` 目录在 `.gitignore` 中被忽略（如适用）
+- 定期清理不再需要的临时文件
+- 保持目录结构清晰，避免文件混乱

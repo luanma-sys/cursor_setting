@@ -1,0 +1,234 @@
+---
+description: "新增 Rules、Commands 和 Skills 的规范流程 - 确保符合 Cursor 官方文档要求"
+alwaysApply: false
+---
+
+# 新增 Rules、Commands 和 Skills 规范
+
+本规则说明如何正确创建和配置 Rules、Commands 和 Skills，确保符合 [Cursor 官方文档](https://cursor.com/cn/docs/context/rules) 要求。
+
+## 新增 Rules（规则）
+
+### 文件位置
+- 项目规则：`.cursor/rules/` 目录
+- 支持格式：`.md` 或 `.mdc`（推荐 `.mdc`，支持 frontmatter）
+
+### 创建步骤
+
+1. **创建规则文件**
+   ```bash
+   .cursor/rules/
+   └── my-rule.mdc  # 或 my-rule.md
+   ```
+
+2. **添加 frontmatter（.mdc 文件）**
+   ```markdown
+   ---
+   description: "规则描述，用于智能匹配"
+   alwaysApply: false  # 或 true
+   globs: ["*.ts", "*.tsx"]  # 可选：文件模式
+   ---
+   
+   # 规则内容
+   ```
+
+3. **规则类型选择**
+   - `Always Apply`：`alwaysApply: true` - 应用于每个聊天会话
+   - `Apply Intelligently`：`alwaysApply: false` + `description` - Agent 智能判断
+   - `Apply to Specific Files`：`globs: ["pattern"]` - 匹配文件时应用
+   - `Apply Manually`：`alwaysApply: false` - 通过 @ 提及应用
+
+4. **最佳实践**
+   - 控制在 500 行以内
+   - 提供具体示例或参考文件
+   - 使用 `@filename.ts` 引用文件而非复制内容
+   - 避免模糊指导，像写清晰的内部文档
+
+### 参考文档
+- [Rules 文档](https://cursor.com/cn/docs/context/rules)
+
+## 新增 Commands（命令）
+
+### 文件位置
+- 项目命令：`.cursor/commands/` 目录
+- 全局命令：`~/.cursor/commands/` 目录
+- 格式：纯 Markdown 文件（`.md`）
+
+### 创建步骤
+
+1. **创建命令文件**
+   ```bash
+   .cursor/commands/
+   └── my-command.md
+   ```
+
+2. **文件结构**
+   ```markdown
+   # 命令名称
+   
+   ## 目的
+   简要说明命令的用途
+   
+   ## 使用方式
+   在聊天输入框中输入：`/command-name` 后面跟参数
+   
+   ## 行为要求（给 Agent）
+   1. 步骤1
+   2. 步骤2
+   ```
+
+3. **参数说明**
+   - 必须清晰说明必填参数和可选参数
+   - 提供参数格式示例
+   - 在未获得完整必填参数之前不得执行任何操作
+
+4. **最佳实践**
+   - 保持简洁，聚焦单一用途
+   - 提供清晰的输入格式示例
+   - 说明命令的执行步骤和预期输出
+
+5. **帮助参数处理**
+   - 当用户提供 `-h` 或 `--help` 参数时，**不执行命令**，而是输出帮助信息
+   - 帮助信息应包含：
+     - 命令的用途和作用
+     - 必填参数列表及格式说明
+     - 可选参数列表及默认值
+     - 返回值/输出格式说明
+     - 使用示例
+   - 示例格式：
+     ```markdown
+     ## 命令帮助
+     
+     **用途**：简要说明命令的作用
+     
+     **必填参数**：
+     - 参数1：格式说明（示例值）
+     - 参数2：格式说明（示例值）
+     
+     **可选参数**：
+     - `--option1`：说明（默认值：xxx）
+     - `--option2`：说明（默认值：xxx）
+     
+     **返回值**：
+     - 成功：返回格式说明
+     - 失败：错误信息格式
+     
+     **使用示例**：
+     - `/command-name param1 param2`
+     - `/command-name param1 --option1 value`
+     ```
+
+### 参考文档
+- [Commands 文档](https://cursor.com/cn/docs/context/commands)
+
+## 新增 Skills（技能）
+
+### 文件位置
+- 项目技能：`.cursor/skills/<skill-name>/` 目录
+- 全局技能：`~/.cursor/skills/<skill-name>/` 目录
+
+### 目录结构
+
+```
+.cursor/skills/
+└── my-skill/
+    ├── SKILL.md          # 必填：技能定义文件（带 frontmatter）
+    ├── scripts/          # 可选：可执行代码
+    │   └── script.py
+    ├── references/       # 可选：附加文档
+    │   └── README.md
+    └── assets/           # 可选：静态资源
+        └── template.json
+```
+
+### 创建步骤
+
+1. **创建技能目录和 SKILL.md**
+   ```bash
+   .cursor/skills/
+   └── my-skill/
+       └── SKILL.md
+   ```
+
+2. **SKILL.md frontmatter（必填）**
+   ```markdown
+   ---
+   name: my-skill
+   description: 简要描述此技能的功能及使用时机
+   disable-model-invocation: false  # 可选：设为 true 时仅手动调用
+   ---
+   
+   # 技能名称
+   
+   为 Agent 提供的详细指令。
+   ```
+
+3. **Frontmatter 字段说明**
+   - `name`（必填）：技能标识符，仅限小写字母、数字和连字符，必须与文件夹名称一致
+   - `description`（必填）：描述技能作用及使用场景，用于 Agent 判断相关性
+   - `disable-model-invocation`（可选）：设为 `true` 时，仅通过 `/skill-name` 显式调用
+
+4. **SKILL.md 内容要求**
+   - 保持主文件简洁
+   - 详细文档放在 `references/` 目录
+   - 使用相对路径引用脚本：`scripts/script.py`
+   - 说明使用时机、输入期望、行为规范
+
+5. **可选目录**
+   - `scripts/`：Agent 可运行的可执行代码（Python、Bash 等）
+   - `references/`：按需加载的附加文档
+   - `assets/`：模板、图片或数据文件等静态资源
+
+6. **脚本编写规范**
+   - 脚本应自包含，提供有用的错误信息
+   - 优雅处理边界情况
+   - 使用相对路径引用资源
+
+### 参考文档
+- [Skills 文档](https://cursor.com/cn/docs/context/skills)
+
+## 通用规范
+
+### 帮助参数处理（适用于 Commands）
+
+- **优先级最高**：当用户提供 `-h` 或 `--help` 参数时，**立即停止执行**，不执行任何实际操作
+- **帮助信息内容**：
+  - 命令的用途和作用
+  - 必填参数列表及格式说明（含示例值）
+  - 可选参数列表及默认值
+  - 返回值/输出格式说明
+  - 使用示例
+- **行为要求**：在命令的"行为要求（给 Agent）"部分，第一步必须是"帮助参数检查"
+
+### 参数检查（适用于 Commands 和 Skills）
+
+- **必填参数检查**：在未获得完整必填参数之前不得执行任何有副作用的操作
+- **参数说明位置**：
+  - Commands：在命令 markdown 中写明调用方式、参数示例
+  - Skills：在 `SKILL.md` 中写明必填参数、可选参数、数据格式示例
+- **缺参处理**：输出清晰的参数列表和示例，不执行操作
+
+### 文件保存位置
+
+- 所有 AI 生成的工作文件必须保存在 `AI_GENERAL/` 目录
+- 编码必须使用 UTF-8
+- 临时文件使用后应及时清理
+
+### 代码精简原则
+
+- 代码尽量精简，不需要太详细的 log
+- 删除死代码和重复逻辑
+- 避免过度封装和不必要的依赖
+
+## 检查清单
+
+创建新的 Rule/Command/Skill 前，确认：
+
+- [ ] 文件位置正确（`.cursor/rules/`、`.cursor/commands/`、`.cursor/skills/`）
+- [ ] frontmatter 格式正确（Rules 和 Skills）
+- [ ] 必填字段已填写（Skills 的 `name` 和 `description`）
+- [ ] 参数说明清晰（Commands 和 Skills）
+- [ ] 支持 `-h`/`--help` 参数输出帮助信息（Commands）
+- [ ] 符合文档规范（参考官方文档链接）
+- [ ] 代码精简，无冗余
+- [ ] 工作文件保存到 `AI_GENERAL/` 目录（如适用）
